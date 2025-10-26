@@ -1,0 +1,106 @@
+{% extends "index.html" %}
+{% block content %}
+<style>
+    .price-table-container {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        margin-top: 20px;
+    }
+    .price-table {
+        width: 80%;
+        border-collapse: collapse;
+        box-shadow: 0 2px 3px rgba(0, 0, 0, 0.1);
+    }
+    .price-table th, .price-table td {
+        border: 1px solid #ddd;
+        padding: 12px;
+        text-align: left;
+    }
+    .price-table tr:nth-child(even) {
+        background-color: #f9f9f9;
+    }
+    .price-table tr:nth-child(odd) {
+        background-color: #e9e9e9;
+    }
+    .price-table th {
+        background-color: #f2f2f2;
+        color: #333;
+        font-weight: bold;
+        cursor: pointer; /* 添加鼠标指针样式，提示可排序 */
+    }
+    .price-table .zy-name {
+        font-weight: bold;
+        color: #333;
+    }
+    .price-table .price {
+        color: #f44336;
+        font-weight: bold;
+    }
+    .price-table .market {
+        color: #555;
+        font-style: italic;
+    }
+    .price-table th {
+        background: linear-gradient(to right, #f2f2f2, #ddd);
+    }
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function() {
+    const $table = $('#price-table');
+    const $headers = $table.find('th');
+    const $rows = $table.find('tbody tr').toArray();
+    let order = '';
+
+    $headers.on('click', function() {
+        const colIndex = $(this).index();
+        if (colIndex === 1) { // 价格列的索引为1
+            $rows.sort(function(a, b) {
+                let aText = $(a).find('td').eq(colIndex).text().trim();
+                let bText = $(b).find('td').eq(colIndex).text().trim();
+
+                if (!isNaN(aText) && !isNaN(bText)) {
+                    aText = parseFloat(aText);
+                    bText = parseFloat(bText);
+                }
+
+                if (order === '') {
+                    return aText > bText ? 1 : -1;
+                } else {
+                    return aText < bText ? 1 : -1;
+                }
+            });
+
+            order = order === '' ? 'asc' : '';
+
+            $.each($rows, function(index, row) {
+                $table.find('tbody').append(row);
+            });
+        }
+    });
+});
+</script>
+
+<div class="price-table-container">
+    <table id="price-table" class="price-table">
+        <thead>
+            <tr>
+                <th>中药名称</th>
+                <th>价格（元）</th>
+                <th>市场</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for zy_price in zy_price_data %}
+            <tr>
+                <td class="zy-name">{{ zy_price.zy_name }}</td>
+                <td class="price">{{ zy_price.price }}</td>
+                <td class="market">{{ zy_price.Market }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

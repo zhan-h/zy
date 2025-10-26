@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中药</title>
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet" type="text/css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f9fa;
+        }
+        .navbar {
+            background-color: #343a40;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(53, 81, 96, 0.1);
+        }
+        .navbar a {
+            float: left;
+            display: block;
+            color: #ffffff;
+            text-align: center;
+            padding: 14px 16px;
+            text-decoration: none;
+        }
+        .navbar a:hover {
+            background-color: #495057;
+            color: white;
+        }
+        .section-title {
+            margin-top: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #343a40;
+        }
+        .section-description {
+            margin-top: 10px;
+            color: #a6c2dc;
+        }
+        .navbar-brand img {
+            height: 50px; /* 根据需要调整高度 */
+            width: auto; /* 保持图片的宽高比 */
+        }
+        .navbar-nav {
+            margin: 0 auto;
+        }
+        .section {
+            padding: 20px;
+            background-color: #e9ecef;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 加载动画样式 */
+        .loader-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.5);
+            z-index: 1000;
+        }
+        .loader {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .loader span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            margin: 4px;
+            border-radius: 50%;
+            background-color: #ff5722;
+            animation: floatAndSpin 1.5s infinite ease-in-out;
+        }
+        .loader span:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+        .loader span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .loader span:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+        .loader span:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes floatAndSpin {
+            0%, 100% {
+                transform: scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1) rotate(360deg);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% block header %}
+    <nav class="navbar navbar-expand navbar-dark bg-dark" style="height: 10vh">
+        <a class="navbar-brand" href="#">
+            <img src="{% static 'jpg/logo.webp' %}" alt="中药用 Logo">
+        </a>
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <form action="{% url 'china_map' %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button class="nav-link btn btn-link" type="submit">中药分布</button>
+                </form>
+            </li>
+            <li class="nav-item">
+                <form action="{% url 'line' %}" method="get" style="display: inline;">
+                    {% csrf_token %}
+                    <button class="nav-link btn btn-link" type="submit">中药价格</button>
+                </form>
+            </li>
+            <li class="nav-item">
+                <form action="{% url 'update' %}" method="post" style="display: inline;" id="update-form">
+                    {% csrf_token %}
+                    <button class="nav-link btn btn-link" type="submit" id="update-button">更新数据</button>
+                </form>
+            </li>
+            {% if not success %}
+                <li class="nav-item">
+                    <form action="{% url 'login' %}" method="get" style="display: inline;">
+                        {% csrf_token %}
+                        <button class="nav-link btn btn-link" type="submit">登录</button>
+                    </form>
+                </li>
+            {% elif success %}
+                <li class="nav-item">
+                    <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <button class="nav-link btn btn-link" type="submit">退出</button>
+                    </form>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endblock %}
+
+    {% block content %}
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6 section" id="distribution">
+                <h2 class="section-title">中药分布</h2>
+                <p class="section-description">在这里可以查看各种中药的分布情况。</p>
+            </div>
+            <div class="col-md-6 section" id="price-ranking">
+                <h2 class="section-title">中药价格排行</h2>
+                <p class="section-description">在这里可以查看各种中药的价格排行。</p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 section" id="update-data">
+                <h2 class="section-title">更新数据</h2>
+                <p class="section-description">在这里可以更新中药的相关数据。</p>
+            </div>
+            <div class="col-md-6 section" id="other-info">
+                <h2 class="section-title">其他信息</h2>
+                <p class="section-description">您可以在这里添加其他相关信息。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载动画容器 -->
+    <div class="loader-container" id="loader-container">
+        <div class="loader">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+    {% endblock %}
+
+    <script src="{% static 'js/jquery-3.5.1.slim.min.js' %}"></script>
+    <script src="{% static 'js/popper.min.js' %}"></script>
+    <script src="{% static 'js/bootstrap.min.js' %}"></script>
+    <script>
+        $(document).ready(function() {
+            $('#update-form').submit(function(e) {
+                $('#loader-container').show(); // 显示加载动画
+
+                const formData = new FormData(this);
+                $.ajax({
+                    url: '{% url "update" %}',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(response) {
+                        // 假设更新成功后，使用response数据渲染页面
+                        console.log('数据更新成功:', response);
+                        $('#loader-container').hide(); // 隐藏加载动画
+                        // 这里可以添加渲染页面的代码
+                    },
+                    error: function(xhr, status, error) {
+                        // 假设更新失败，执行错误处理
+                        console.error('数据更新失败:', error);
+                        $('#loader-container').hide(); // 隐藏加载动画
+                        alert('数据更新失败，请重试。');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
